@@ -1,0 +1,25 @@
+{
+  "name": "PX-010-palette-sample",
+  "parts": [
+    "coat"
+  ],
+  "colors": {
+    "ink": "#333333",
+    "hair": "#DD8855",
+    "hair_shadow": "#664400",
+    "skin": "#DD8855",
+    "skin_shadow": "#DD8855",
+    "eyes": "#333333",
+    "top": "#777777",
+    "top_shadow": "#777777",
+    "pants": "#777777",
+    "pants_shadow": "#333333",
+    "shoes": "#333333",
+    "glint": "#FFFFFF",
+    "cap": "#DD8855",
+    "cap_shadow": "#664400",
+    "apron": "#BBBBBB",
+    "apron_shadow": "#DD8855"
+  },
+  "directions": 4
+}
