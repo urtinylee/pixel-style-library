@@ -24,14 +24,26 @@ def parse_size(value):
         raise ValueError('size must be positive WIDTHxHEIGHT, at most 9999 per edge')
     return [int(x) for x in m.groups()]
 
-def compile_prompt(data, style, kind, theme, palette=None, aspect=None, size=None, no_text=False, game=None):
+def compile_prompt(data, style, kind, theme, palette=None, aspect=None, size=None, no_text=False, game=None, variant=None):
     s = resolve(data['styles'], style)
-    p = resolve(data['palettes'], palette or s['palette'])
+    p = resolve(data['palettes'], palette or (game.get('default_palette') if game else None) or s['palette'])
+    chosen_variant = None
+    if game and game.get('variants'):
+        chosen_variant = resolve(game['variants'], variant or ('overworld-map' if kind=='scene' else 'overworld-character'))
+        if chosen_variant['kind'] != kind:
+            raise ValueError('Game asset variant conflicts with kind')
+        game = dict(game)
+        game['projection_zh'] = chosen_variant['projection_zh']
+        game['projection_en'] = chosen_variant['projection_en']
+        game['traits_zh'] += ' ' + chosen_variant['traits_zh']
+        game['traits_en'] += ' ' + chosen_variant['traits_en']
+    elif variant:
+        raise ValueError('This game has no named asset variants')
     if not theme.strip():
         raise ValueError('theme must not be empty')
     if aspect and not re.fullmatch(r'[1-9]\d{0,2}:[1-9]\d{0,2}', aspect):
         raise ValueError('aspect must be positive W:H')
-    native = size or s[f'{kind}_native']
+    native = size or (chosen_variant or {}).get('suggested_native') or s[f'{kind}_native']
     if aspect and size and size[0] * int(aspect.split(':')[1]) != size[1] * int(aspect.split(':')[0]):
         raise ValueError('Explicit native size and aspect ratio conflict')
     if kind == 'sprite' and aspect and native[0] * int(aspect.split(':')[1]) != native[1] * int(aspect.split(':')[0]):
@@ -50,7 +62,7 @@ def compile_prompt(data, style, kind, theme, palette=None, aspect=None, size=Non
         values['traits_en'] += '\nGame-reference visual interpretation: ' + game['traits_en']
         values['projection_zh'] = game['projection_zh']
         values['projection_en'] = game['projection_en']
-    brief = {'style_id':s['id'], 'palette_id':p['id'], 'kind':kind, 'theme':theme, 'native_canvas':native if kind=='sprite' or size else None, 'suggested_scene_native':s['scene_native'] if kind=='scene' else None, 'aspect':aspect, 'no_text':no_text, 'verified_asset':False, 'reference_game':game['id'] if game else None}
+    brief = {'style_id':s['id'], 'palette_id':p['id'], 'kind':kind, 'theme':theme, 'native_canvas':native if kind=='sprite' or size else None, 'suggested_scene_native':s['scene_native'] if kind=='scene' else None, 'aspect':aspect, 'no_text':no_text, 'verified_asset':False, 'reference_game':game['id'] if game else None, 'game_variant':chosen_variant['id'] if chosen_variant else None}
     return {'brief':brief, 'zh':data['prompt_recipe'][kind+'_zh'].format(**values), 'en':data['prompt_recipe'][kind+'_en'].format(**values)}
 
 def main():
@@ -60,7 +72,7 @@ def main():
     show = sub.add_parser('show'); show.add_argument('style')
     sub.add_parser('palettes'); sub.add_parser('games')
     p = sub.add_parser('prompt')
-    p.add_argument('--style', default=None); p.add_argument('--game')
+    p.add_argument('--style', default=None); p.add_argument('--game'); p.add_argument('--variant')
     p.add_argument('--kind', choices=['scene','sprite'], default='scene')
     p.add_argument('--theme', required=True); p.add_argument('--palette')
     p.add_argument('--aspect'); p.add_argument('--size'); p.add_argument('--no-text', action='store_true')
@@ -74,7 +86,7 @@ def main():
     else:
         game = resolve(games,args.game) if args.game else None
         style = args.style or (game['base_style'] if game else 'PX-005')
-        result = compile_prompt(data,style,args.kind,args.theme,args.palette,args.aspect,parse_size(args.size) if args.size else None,args.no_text,game)
+        result = compile_prompt(data,style,args.kind,args.theme,args.palette,args.aspect,parse_size(args.size) if args.size else None,args.no_text,game,args.variant)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 if __name__ == '__main__':

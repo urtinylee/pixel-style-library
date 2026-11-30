@@ -33,14 +33,30 @@ def main():
     checks.append('12 native 16x16 samples + 128x128 uniform 8x previews: exact palette, binary alpha, dimensions pass')
     checks.append('12 editable sample sources: 16 atlas frames and stable pivots each')
     games=json.loads((ROOT/'references/game-references.json').read_text())['games']
-    assert len(games)==18
+    assert json.loads((ROOT/'gallery/games.js').read_text().removeprefix('window.PIXEL_GAMES = ').rstrip().removesuffix(';'))==games
+    assert json.loads((ROOT/'gallery/data.js').read_text().removeprefix('window.PIXEL_LIBRARY = ').rstrip().removesuffix(';'))==data
+    assert len(games)==43
+    assert len({g['id'] for g in games})==len(games)
     assert resolve(games,'macpixel')['id']=='GR-017'
     assert resolve(games,'McPixel 3')['id']=='GR-018'
     for g in games:
         resolve(data['styles'],g['base_style'])
         assert g['sources'] and g['official_url'].startswith('https://')
         compile_prompt(data,g['base_style'],'scene','原创小镇',game=g)
-    checks.append('18 game profiles compile; McPixel aliases and base-style links resolve')
+        for v in g.get('variants',[]):
+            result=compile_prompt(data,g['base_style'],v['kind'],'原创素材',game=g,variant=v['id'])
+            assert result['brief']['game_variant']==v['id']
+            assert v['projection_zh'] in result['zh']
+    for ident in ['GR-019','GR-020','GR-021']:
+        g=resolve(games,ident)
+        for variant in ['overworld-character','battle-front','battle-back']:
+            p=compile_prompt(data,g['base_style'],'sprite','原创生物',game=g,variant=variant)
+            assert p['brief']['game_variant']==variant
+            assert p['brief']['native_canvas']==([64,64] if variant.startswith('battle') else ([16,32] if ident=='GR-021' else [16,16]))
+        try:compile_prompt(data,g['base_style'],'scene','x',game=g,variant='battle-front')
+        except ValueError:pass
+        else:raise AssertionError('Conflicting game variant accepted')
+    checks.append('43 game profiles compile with unique IDs; all asset variants route correctly; McPixel aliases and three Pokemon generations resolve')
     for args in [('PX-999','scene','x'),('PX-001','scene','')]:
         try:compile_prompt(data,*args)
         except ValueError:pass

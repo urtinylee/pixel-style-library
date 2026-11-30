@@ -4,7 +4,7 @@
 
 - **12 类画风**：四色掌机、八位机、幻想主机、十六位冒险、奶油生活、霓虹雨夜、等距微缩屋、高细节、双色版画、点阵、街机光照、迷你积木。
 - **16 套色板**：Game Boy、PICO-8、Sweetie 16、Endesga 32 等。
-- **18 个游戏参照**：从《星露谷物语》《蔚蓝》《风来之国》《合金弹头3》《八方旅人》等提炼视觉方案，包含 **McPixel 一代与 McPixel 3**；`macpixel` 可作为搜索别名。
+- **43 个游戏参照**：从《星露谷物语》《蔚蓝》《风来之国》《合金弹头3》《八方旅人》等提炼视觉方案，包含 **McPixel 一代与 McPixel 3**；`macpixel` 可作为搜索别名。另含宝可梦 GB 一代、GBC 金银、GBA 红蓝宝石三类参照，区分地图与战斗精灵。
 - **两种用途**：场景插画 / 壁纸，以及角色、道具、地图、UI 等游戏素材。
 - **离线图库**：搜索、色板切换、场景与角色模式、提示词复制、方案 JSON 下载。
 - **可编辑样张与工具**：角色网格、atlas 元数据、原生 PNG、整数倍预览，以及检查、动画和导出工具。
@@ -96,6 +96,8 @@ python scripts/tools.py studio --help
 
 ## 样张、检查与边界
 
+完整名单见 [43 个游戏参照索引](references/game-index.md)。本次补齐经典平台、探索动作、日式与中文 RPG、战棋、格斗、PC 冒险，以及单列的预渲染观感。参照指定到版本；不把原版、重制版、平滑滤镜和立体续作混为一谈。宝可梦、GBA 战棋等需要不同尺度的素材可在图库选择“地图角色 / 战斗 / 头像”等类型。
+
 角色页的 12 套样张使用同一个 **16×16 模板**对比配色，每套带 16 帧、可编辑网格、atlas、枢轴和预览。它们是模板原型，不是每种画风的最终角色设计。
 
 `verify_library.py` 检查来源哈希、目录关系、样张尺寸、实际色板、二值透明度、整数放大、帧和枢轴，以及错误输入的处理。检查通过不能代替美术审阅，也不能证明所有上游导出器都已测试。
@@ -118,6 +120,6 @@ python scripts/tools.py studio --help
 
 ## English
 
-Pixel Style Library is an Agent Skill with an offline visual catalog: 12 pixel-art directions, 16 palettes and 18 game-reference profiles, including McPixel and McPixel 3. It supports scene illustration and game-asset briefs, editable grid samples, read-only pixel checks, and pinned offline tools from three MIT projects.
+Pixel Style Library is an Agent Skill with an offline visual catalog: 12 pixel-art directions, 16 palettes and 43 game-reference profiles, including McPixel and McPixel 3. It supports scene illustration and game-asset briefs, editable grid samples, read-only pixel checks, and pinned offline tools from three MIT projects.
 
 Install the **entire repository root**, then open `gallery/index.html` locally. Prompt compilation uses Python's standard library; raster tools require Python 3.10+ and Pillow. Image generation uses your host's image tool when requested; no image model or API account is bundled. Visual previews are not certified runtime assets, and game-reference recipes are our interpretations rather than official technical specifications.
